@@ -132,8 +132,8 @@ func TestRequirementsScannersIn_ZizmorPinnedToPatchedRelease(t *testing.T) {
 	if !ok {
 		t.Fatalf("requirements-scanners.in has no exact zizmor==... pin")
 	}
-	if got != "1.32.0" {
-		t.Errorf("zizmor pin = %q, want 1.32.0", got)
+	if got != "1.33.1" {
+		t.Errorf("zizmor pin = %q, want 1.33.1", got)
 	}
 }
 
@@ -364,7 +364,7 @@ func TestPinVersionRegexRejectsPrereleaseSuffixes(t *testing.T) {
 		line string
 		want bool
 	}{
-		{"exact release", exactPinLineRE, "zizmor==1.32.0", true},
+		{"exact release", exactPinLineRE, "zizmor==1.33.1", true},
 		{"exact rc rejected", exactPinLineRE, "zizmor==1.29.0rc1", false},
 		{"floor release", floorPinLineRE, "aiohttp>=3.14.1", true},
 		{"floor alpha rejected", floorPinLineRE, "aiohttp>=3.14.1a1", false},
@@ -542,7 +542,7 @@ func TestRequirementsScannersTxt_ZizmorBlockHasValidHashesAndProvenance(t *testi
 	if !ok {
 		t.Fatalf("requirements-scanners.txt has no zizmor entry")
 	}
-	if !strings.HasPrefix(block, "zizmor==1.32.0") {
+	if !strings.HasPrefix(block, "zizmor==1.33.1") {
 		t.Errorf("zizmor block does not start with the expected pin, got: %q", block)
 	}
 
@@ -846,5 +846,38 @@ func TestRequirementsScannersLockfile_AllFloorsSatisfied(t *testing.T) {
 		if compareVersions(gotVersion, floor) < 0 {
 			t.Errorf("requirements-scanners.in floors %s>=%s but requirements-scanners.txt only locks %s==%s", name, floor, name, gotVersion)
 		}
+	}
+}
+
+// ── requirements-skillspector ───────────────────────────────────────────────
+
+const (
+	requirementsSkillSpectorIn      = "requirements-skillspector.in"
+	requirementsSkillSpectorTxt     = "requirements-skillspector.txt"
+	skillSpectorCommit              = "507556b02a3025923859f9e6bc3b539d46ef8c4e"
+	skillSpectorSourceArchiveInLine = "skillspector @ https://github.com/NVIDIA/skillspector/archive/" + skillSpectorCommit + ".tar.gz"
+	skillSpectorSourceArchiveHash   = "sha256:9f71ca25b81d51d9c7cc21ee3cdf43cb385685462247bd71b37b41f7b660e8ff"
+)
+
+func TestRequirementsSkillSpectorIn_PinnedSourceArchive(t *testing.T) {
+	in := readRepoFile(t, requirementsSkillSpectorIn)
+	if !strings.Contains(in, skillSpectorSourceArchiveInLine) {
+		t.Fatalf("requirements-skillspector.in missing %q", skillSpectorSourceArchiveInLine)
+	}
+}
+
+func TestRequirementsSkillSpectorTxt_LocksSourceArchive(t *testing.T) {
+	txt := readRepoFile(t, requirementsSkillSpectorTxt)
+	if !strings.Contains(txt, skillSpectorSourceArchiveInLine) {
+		t.Fatalf("requirements-skillspector.txt missing source archive URL for commit %s", skillSpectorCommit)
+	}
+	if !strings.Contains(txt, "--hash="+skillSpectorSourceArchiveHash) {
+		t.Fatalf("requirements-skillspector.txt missing archive hash %s", skillSpectorSourceArchiveHash)
+	}
+	if strings.Contains(txt, "skillspector==") {
+		t.Errorf("requirements-skillspector.txt must not pin skillspector from PyPI")
+	}
+	if strings.Contains(txt, "git+https://github.com/NVIDIA/skillspector") {
+		t.Errorf("requirements-skillspector.txt must use hash-checked source archive, not git+")
 	}
 }

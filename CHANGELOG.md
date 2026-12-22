@@ -4,6 +4,57 @@
 
 ### Changed
 
+## [0.6.0] - 2026-12-16
+
+### Added
+
+- GitLab CI support: merge-request note upsert via the Notes API
+  (`GITLAB_TOKEN` or `CI_JOB_TOKEN`), scanner defaults that disable
+  GitHub Actions–oriented scanners and enable `pipeline-check`, example
+  job in `examples/.gitlab-ci.yml`, and e2e coverage with a fake API.
+
+### Changed
+
+- `pipeline-check` scans `.gitlab-ci.yml` with `--pipeline gitlab` (`GL-*`
+  rules) in addition to Bitbucket Pipelines YAML.
+- Scanner bumps: poutine `1.1.7`, trivy `0.77.0`, semgrep `1.189.0`,
+  skillspector `v2.14.0` (hash-locked GitHub source archive).
+- checkov remains pinned at `3.2.531`: `3.2.532+` and `3.3.x`/`3.4.x`
+  reintroduce transitive `ecdsa` (`>=0.19.0,<1.0.0`), currently affected by
+  `PYSEC-2026-1325` / `CVE-2024-23342` with no fixed release yet.
+- Suppress transitive `orjson` advisories `PYSEC-2026-4403`–`4406` in
+  `muninn.yml` until a PyPI release newer than `3.13.0` lands (pulled in by
+  semgrep / skillspector).
+
+## [0.5.1] - 2026-11-29
+
+### Changed
+
+- SkillSpector Docker install now comes from a hash-locked GitHub source
+  archive (commit `c323ad4…`, release v2.13.7) instead of PyPI
+  `skillspector==2.13.7`, avoiding Dependabot/OSV malware alerts on the
+  typosquatted PyPI namespace (`MAL-2026-6561`). Documented in `SECURITY.md`.
+- Post-release documentation and metadata alignment (`README`, `SECURITY.md`,
+  `action.yml` marketplace description).
+
+## [0.5.0] - 2026-11-27
+
+### Added
+
+- `skillspector` scanner (`skillspector==2.13.7`) for AI agent skill security
+  (prompt injection, data exfiltration, MCP tool poisoning, and related
+  patterns). Defaults to on; no-ops when the checkout has no skill roots
+  (`SKILL.md`, `.claude/skills`, `.agents/skills`, `.cursor/skills`, `skills/`).
+  Runs static analysis only (`--no-llm`). Installed in an isolated Python 3.13
+  Docker venv because `yara-python` has no cp314 wheels.
+
+### Changed
+
+- CI coverage gate is 96% and merges unit tests with integration runs
+  (instrumented `muninn` binary via `GOCOVERDIR`).
+- Scanner bumps: osv-scanner `2.7.1`, semgrep `1.187.0`, zizmor `1.33.1`.
+- `wcmatch==11.2.0` floor in `requirements-scanners.overrides` (GHSA-53pm-wgxf-c6qf)
+  while semgrep still pins `wcmatch<9`.
 - checkov remains pinned at `3.2.531`: `3.2.532+` and `3.3.x`/`3.4.x`
   reintroduce transitive `ecdsa` (`>=0.19.0,<1.0.0`), currently affected by
   `PYSEC-2026-1325` / `CVE-2024-23342` with no fixed release yet.

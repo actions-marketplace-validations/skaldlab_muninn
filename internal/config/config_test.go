@@ -17,7 +17,7 @@ func TestDefaults(t *testing.T) {
 		t.Errorf("FailOn = %q, want info", cfg.FailOn)
 	}
 
-	wantEnabled := []string{"gitleaks", "semgrep", "zizmor", "actionlint", "poutine", "trivy", "osv-scanner", "checkov"}
+	wantEnabled := []string{"gitleaks", "semgrep", "zizmor", "actionlint", "poutine", "trivy", "osv-scanner", "checkov", "skillspector"}
 	for _, name := range wantEnabled {
 		sc, ok := cfg.Scanners[name]
 		if !ok {
@@ -189,6 +189,19 @@ func TestApplyBitbucketScannerDefaults_DisablesGitHubScanners(t *testing.T) {
 	}
 	if !cfg.Scanners["pipeline-check"].Enabled {
 		t.Error("pipeline-check should be enabled on Bitbucket by default")
+	}
+}
+
+func TestApplyGitLabScannerDefaults_DisablesGitHubScanners(t *testing.T) {
+	cfg := Defaults()
+	ApplyGitLabScannerDefaults(cfg)
+	for _, name := range []string{"zizmor", "actionlint", "poutine"} {
+		if cfg.Scanners[name].Enabled {
+			t.Errorf("%s should be disabled on GitLab by default", name)
+		}
+	}
+	if !cfg.Scanners["pipeline-check"].Enabled {
+		t.Error("pipeline-check should be enabled on GitLab by default")
 	}
 }
 
